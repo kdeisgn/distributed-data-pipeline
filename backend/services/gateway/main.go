@@ -59,10 +59,11 @@ func main() {
 
 	// set up kafka producer
 	kafkaWriter = &kafka.Writer{
-		Addr:         kafka.TCP(kafkaBrokers...),
-		Topic:        "crawl-jobs",
-		Balancer:     &kafka.LeastBytes{},
-		BatchTimeout: 10 * time.Millisecond,
+		Addr:                   kafka.TCP(kafkaBrokers...),
+		Topic:                  "crawl-jobs",
+		Balancer:               &kafka.LeastBytes{},
+		BatchTimeout:           10 * time.Millisecond,
+		AllowAutoTopicCreation: true,
 	}
 	log.Println("kafka writer ready")
 

@@ -1,8 +1,8 @@
 # Binaries
 *.exe
 *.out
-gateway
-producer
+backend/services/gateway/gateway
+backend/services/producer/producer
 
 # Go
 vendor/

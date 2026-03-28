@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS pages (
     id SERIAL PRIMARY KEY,
-    url TEXT NOT NULL,
+    url TEXT UNIQUE NOT NULL,
     domain TEXT NOT NULL,
     title TEXT,
     meta_description TEXT,

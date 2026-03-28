@@ -16,9 +16,10 @@ type KafkaProducer struct {
 
 func newKafkaProducer(brokers []string, topic string) *KafkaProducer {
 	w := &kafka.Writer{
-		Addr:     kafka.TCP(brokers...),
-		Topic:    topic,
-		Balancer: &kafka.Hash{}, // partition by key (domain)
+		Addr:                   kafka.TCP(brokers...),
+		Topic:                  topic,
+		Balancer:               &kafka.Hash{}, // partition by key (domain)
+		AllowAutoTopicCreation: true,
 	}
 	return &KafkaProducer{writer: w}
 }
@@ -70,11 +71,19 @@ func consumeFromKafka(brokers []string, topic string, urlChan chan<- string) {
 			continue
 		}
 
+		// gateway sends {"job_id":"...", "url":"..."}, extract the url
+		var crawlJob struct {
+			URL string `json:"url"`
+		}
 		rawURL := string(msg.Value)
+		if err := json.Unmarshal(msg.Value, &crawlJob); err == nil && crawlJob.URL != "" {
+			rawURL = crawlJob.URL
+		}
 
-		// basic validation — make sure it's a real URL
-		if _, err := url.Parse(rawURL); err != nil {
-			log.Printf("skipping invalid URL from kafka: %s", rawURL)
+		// basic validation
+		parsed, err := url.Parse(rawURL)
+		if err != nil || parsed.Scheme == "" {
+			log.Printf("skipping invalid URL from kafka: %s", string(msg.Value))
 			continue
 		}
 
